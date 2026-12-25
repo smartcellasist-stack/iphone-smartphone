@@ -84,17 +84,31 @@ def check_affiliate_links(html):
     links = {a["href"] for a in soup.find_all("a", href=True)}
     affiliate_links = [l for l in links if any(p in l for p in AFFILIATE_PATTERNS)]
     broken = []
+    blocked = []
     for link in affiliate_links[:30]:  # limite pra não demorar demais
         try:
             r = requests.head(link, timeout=10, allow_redirects=True)
             if r.status_code >= 400:
-                broken.append(f"{link} (status {r.status_code})")
+                # A Amazon bloqueia robôs de checagem (403/429/503), inclusive
+                # no endereço principal sem afiliado. Isso é bloqueio ao robô,
+                # não link quebrado: não abrir Issue por esse motivo.
+                is_amazon = "amazon." in link or "amzn.to" in link
+                if is_amazon and r.status_code in (403, 429, 503):
+                    blocked.append(f"{link} (status {r.status_code})")
+                else:
+                    broken.append(f"{link} (status {r.status_code})")
         except requests.RequestException:
             broken.append(f"{link} (sem resposta)")
+    if blocked:
+        ok_items.append(
+            f"{len(blocked)} links da Amazon retornaram bloqueio ao robô de checagem "
+            "(403/429/503) e foram ignorados: a Amazon bloqueia robôs, isso não "
+            "significa link quebrado para quem visita o site."
+        )
     if broken:
         problems.append("Links de afiliado quebrados na home:\n- " + "\n- ".join(broken))
     else:
-        ok_items.append(f"{len(affiliate_links)} links de afiliado checados na home, todos ok.")
+        ok_items.append(f"{len(affiliate_links)} links de afiliado checados na home, nenhum quebrado.")
 
 
 def open_github_issue(body):
