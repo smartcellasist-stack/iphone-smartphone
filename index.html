@@ -324,10 +324,29 @@ h1 .em-outline {
   transform: translateY(-4px);
   box-shadow: 0 20px 48px rgba(0,0,0,.5);
 }
-.prod-card::before {
+.prod-card--featured {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+  padding: 28px;
+  background: linear-gradient(135deg, var(--bg2), var(--bg1));
+}
+.prod-card--featured .prod-icon {
+  font-size: 4.5rem;
+  margin: 0;
+  flex-shrink: 0;
+}
+.prod-card--featured .prod-name { font-size: 1.15rem; }
+.prod-card--featured .prod-price-new { font-size: 2rem; }
+.prod-card--featured .prod-cta { margin-top: 0; align-self: stretch; }
+.prod-card--featured::before {
   content: '';
-  position: absolute; top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent);
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--blue), transparent);
+}
+@media (max-width: 640px) {
+  .prod-card--featured { grid-column: span 1; flex-direction: column; text-align: center; }
 }
 .badge-tag {
   position: absolute; top: 14px; left: 14px;
@@ -964,7 +983,7 @@ footer h5 {
     </div>
     <div class="cards-grid">
 
-      <div class="prod-card reveal">
+      <div class="prod-card prod-card--featured reveal">
         <span class="badge-tag badge-new">🆕 Lançamento</span>
         <div class="prod-icon">📱</div>
         <div class="prod-brand">Apple</div>
